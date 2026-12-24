@@ -108,18 +108,63 @@
 - 移动端菜单：支持遮罩点击、`Esc` 关闭与 Tab 焦点循环。
 - 无障碍：跳过链接、`aria-expanded`、`aria-pressed`、`aria-live`、`dialog` 的焦点管理，以及 `prefers-reduced-motion` 适配。
 
-## 发布到 GitHub Pages
+## 部署与国内加速（Netlify + enhanced-FaaS-in-China）
+
+项目已加入 `netlify.toml`：`publish = "."`，**不需要构建命令**，并附带基础安全响应头。它不会影响 GitHub Pages 的继续使用。
+
+### 1. 部署到 Netlify
+
+1. 先把本目录的改动提交并推送到 GitHub（Netlify 拉取的是 GitHub 上最新提交，本地未推送的改动它看不到）。
+2. 登录 Netlify → **Add new site → Import an existing project → GitHub** → 选择 `GeXiaoBai/GeXiaoBai.github.io`。
+3. **Build command 留空，Publish directory 填 `.`**，点击 Deploy。之后每次 `git push` 都会自动重新发布。
+4. 先访问 Netlify 给出的 `<站点名>.netlify.app`，确认首页、`/archives/`、`/rom/` 和教程里的图片都能打开。
+5. 进入 **Domain management → Add existing domain**，添加 `gexiaobai.top`（需要的话同时添加 `www.gexiaobai.top`）。先按 Netlify 提示使用官方解析，等 **HTTPS 证书签发成功**后，再做下一步优选 CNAME。
+
+### 2. 使用 [enhanced-FaaS-in-China](https://github.com/xingpingcn/enhanced-FaaS-in-China) 优选 CNAME
+
+该项目的原理：定时测试 Netlify 等平台的 IP，通过分线路 CNAME 把国内用户导到更稳定的节点。Netlify 站点对应的优选 CNAME 是：
+
+```text
+netlify-cname.xingpingcn.top
+```
+
+正确顺序是：
+
+1. 域名先用 Netlify 官方解析，确认站点 HTTPS 正常、证书已签发。
+2. 到**域名的权威 DNS** 把 CNAME 改为 `netlify-cname.xingpingcn.top`。
+3. 清理浏览器/本地 DNS 缓存，并等待 DNS 生效。
+4. 多处验证：部分省份/运营商可能仍走默认节点，这是正常现象。
+
+**结合当前域名状态的特别说明（2026-12-25 查询）**
+
+- `gexiaobai.top` 的权威 DNS 目前是 `dns1–4.p09.nsone.net`，即 **Netlify DNS**；根域 `A` 记录目前仍指向 GitHub Pages 的 `185.199.111.153`，`www.gexiaobai.top` 尚未配置。
+- 裸域（`gexiaobai.top`）按 [Netlify 官方说明](https://docs.netlify.com/manage/domains/configure-domains/configure-external-dns/) 不支持普通 CNAME，需要 ALIAS / ANAME / CNAME 展平或 A 记录。Netlify DNS 的根域通常由 `NETLIFY` 记录接管，不能直接填写自定义 CNAME。
+- **方案 A（继续用 Netlify DNS）**：把主域名改为 `www.gexiaobai.top`，给 `www` 添加 CNAME 指向 `netlify-cname.xingpingcn.top`，`gexiaobai.top` 通过 Netlify 跳转到 `www`。这样仍有一个较快的入口域名，但规范域名变成了 `www.`，需要同步修改站内 canonical、`og:url`、sitemap 中的域名。
+- **方案 B（保留裸域为主域名，推荐长期使用）**：把权威 DNS 迁移到支持根域 CNAME 展平/ALIAS 的服务商（例如华为云 DNS——项目作者配置优选 CNAME 时也在用华为云 DNS；或其它支持 ALIAS 的服务商），再给根域添加指向 `netlify-cname.xingpingcn.top` 的 CNAME/展平记录。迁移 NS 时务必一并迁移原有 MX、TXT 等记录；若启用了 DNSSEC，先关闭 DS 记录；国内注册商可能要求 ICP 备案。
+- **方案 C（不推荐）**：直接给根域添加 `Netlify.json` 里的优选 IP 作为 A 记录。能工作，但会失去项目按运营商/地区分流的效果，上游 IP 变化时还要手动更新。
+- 不要继续在 Cloudflare 开橙色云代理后再套优选 CNAME：代理层会覆盖 DNS 查看工具看到的解析路线，项目 README 也提醒 Cloudflare 托管域名使用该项目 CNAME 可能出现 403。
+
+**证书续期**
+
+切换到 `netlify-cname.xingpingcn.top` 后，Netlify 的 Let's Encrypt 自动验证/续期可能失败（平台可能因此认为域名不再指向 Netlify）。可选做法：
+
+- 续期前临时把 CNAME 切回 Netlify 官方地址，证书签发后再换回优选 CNAME；
+- 或参考项目仓库的 [`netlify_cert`](https://github.com/xingpingcn/enhanced-FaaS-in-China/tree/main/netlify_cert) 目录，用 `acme.sh` 申请证书并通过脚本上传到 Netlify。
+
+**测速注意**
+
+用 [boce.com](https://www.boce.com/)、[cesu.net](https://www.cesu.net/) 或阿里云拨测等多个平台测速，记得带 `https://`。项目 README 提醒不要直接测 `netlify-cname.xingpingcn.top` 域名本身（大量测试可能被判定为异常流量），且各地区结果会随时段波动。
+
+### 3. GitHub Pages 直接发布（不迁移到 Netlify时继续可用）
 
 仓库原地址为 `https://github.com/GeXiaoBai/GeXiaoBai.github.io.git`，自定义域名为 `gexiaobai.top`，CNAME 未改。
 
-任选其一：
-
-- 在本目录执行 `git add -A`、`git commit -m "Rebuild static blog + add WHICE ROM"`、`git push`；
-- 或者用 GitHub 网页手动上传时，上传本目录里的所有文件和文件夹（不要上传 `.git/`）。`README.md` 与 `.nojekyll` 可以一并上传，不影响页面。
+- 在本目录执行 `git add -A`、`git commit -m "Rebuild static blog + add WHICE ROM"`、`git push` 即可；
+- 或者用 GitHub 网页手动上传时，上传本目录里的所有文件和文件夹（不要上传 `.git/`）。`README.md`、`netlify.toml` 与 `.nojekyll` 可以一并上传，不影响页面。
 
 > **网页上传特别注意**：GitHub 网页的 Add file → Upload files 只会新增或覆盖文件，不会删除仓库里已有的旧文件。若使用网页上传，请先在网页端删除旧的 `guestbook/`、`css/`、`js/`、`custom/`、`xml/` 以及根目录的 `local-search.xml`，否则旧留言板页面仍可能留在线上。使用 Git 客户端提交整个目录则删除会自动同步。最省事的方法是解压整站压缩包后，用 Git 一键提交整个目录。
 
-上传后检查首页、`/archives/`、`/rom/` 以及任意一篇教程是否正常即可。本地预览可执行：
+上传后检查首页、`/archives/`、`/rom/` 以及任意一篇教程是否正常即可。如果已经把 DNS 切到 Netlify，再刷新 GitHub Pages 的解析并不会自动切回，需要在 DNS 改回 GitHub Pages 的 A/CNAME。本地预览可执行：
 
 ```powershell
 cd "C:\Users\Administrator\Desktop\Android_Project\GeXiaoBai.github.io"
