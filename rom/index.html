@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="no-js">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Whice ROM · 简单 · 稳定 · 省电 · 高效｜HyperOS 深度定制</title>
+  <meta name="description" content="Whice ROM：为 HyperOS 深度定制的系统。31 项系统级改动，从精简、去云控到自建 GKI 内核，以及背后的 WhiceHook 与 WhiceHook Kernel。">
+  <meta name="theme-color" content="#f3eee4">
+  <meta property="og:title" content="Whice ROM — 简单 · 稳定 · 省电 · 高效">
+  <meta property="og:description" content="少一点打扰，多一点掌控。31 项改动，把系统调成喜欢的样子。">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/png" href="assets/logo_os.png">
+  <link rel="stylesheet" href="styles.css">
+  <script src="main.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <div class="page-grain" aria-hidden="true"></div>
+  <div class="page-progress" aria-hidden="true"><span id="progressBar"></span></div>
+
+  <!-- 图标库 -->
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M20.5 3.5C11.5 3.5 5 7.2 5 13.8c0 3.2 2.3 5.4 5.3 5.4 6.8 0 10.2-7.2 10.2-15.7Z"/><path d="M4.5 20c2.8-5.3 6.6-8.5 11.5-10.5"/></symbol>
+    <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2.5 12h3.2l2.1-6.5 4.3 13 3.1-9.3 2.1 2.8h4.2"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.8 19.5 6v5.3c0 4.5-3 8.2-7.5 10-4.5-1.8-7.5-5.5-7.5-10V6L12 2.8Z"/><path d="M12 8v4.2"/><circle cx="12" cy="15.8" r=".9" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-shield-check" viewBox="0 0 24 24"><path d="M12 2.8 19.5 6v5.3c0 4.5-3 8.2-7.5 10-4.5-1.8-7.5-5.5-7.5-10V6L12 2.8Z"/><path d="m8.5 12 2.3 2.3 4.8-4.8"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.8 2.7 4.2 5.7 4.2 9s-1.4 6.3-4.2 9c-2.8-2.7-4.2-5.7-4.2-9S9.2 5.7 12 3Z"/></symbol>
+    <symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 2.5 20.5 7.2v9.6L12 21.5l-8.5-4.7V7.2L12 2.5Z"/><path d="M3.5 7.2 12 12l8.5-4.8"/><path d="M12 12v9.5"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.8" cy="15.7" r="4.1"/><path d="M10.8 12.8 20 3.6"/><path d="m16.4 7.2 3 3"/><path d="m13.6 10 2.2 2.2"/></symbol>
+    <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4.2 17.5a8.5 8.5 0 1 1 15.6 0"/><path d="M12 17l4.5-6.5"/><circle cx="12" cy="17" r="1.25" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-temp" viewBox="0 0 24 24"><path d="M10 14.2V5.5a2 2 0 0 1 4 0v8.7a4.2 4.2 0 1 1-4 0Z"/><path d="M12 9v8.4"/></symbol>
+    <symbol id="i-battery" viewBox="0 0 24 24"><rect x="2.5" y="7.3" width="16.5" height="9.4" rx="2.6"/><path d="M22 10.4v3.2"/><path d="M6.5 10.3v3.4M10.2 10.3v3.4M13.9 10.3v3.4"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2.1-.9 2.1-2 0-1.2-.7-1.8.5-2.6.8-.5 1.6-.4 2.4-.4 2.2 0 4-1.8 4-4.2C21 6.6 17 3 12 3Z"/><circle cx="7.7" cy="10.4" r=".9" fill="currentColor" stroke="none"/><circle cx="10.5" cy="7.3" r=".9" fill="currentColor" stroke="none"/><circle cx="14.5" cy="7.6" r=".9" fill="currentColor" stroke="none"/><circle cx="17" cy="11" r=".9" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M11 3.5 12.7 8.3 17.5 10l-4.8 1.7L11 16.5l-1.7-4.8L4.5 10l4.8-1.7L11 3.5Z"/><path d="m18.5 15 .8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z"/></symbol>
+    <symbol id="i-cloud-off" viewBox="0 0 24 24"><path d="M7 18.5a4.6 4.6 0 0 1-.8-8.9A6.5 6.5 0 0 1 17.7 7"/><path d="M19.8 10.1a4.3 4.3 0 0 1-.9 8.4H9"/><path d="M3 3l18 18"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6.2 16.5V11a5.8 5.8 0 0 1 11.6 0v5.5l1.8 2H4.4l1.8-2Z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24"><path d="M3.5 5h17l-6.3 7.2v5.2l-4.4 2.1v-7.3L3.5 5Z"/></symbol>
+    <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2.5 8.5c5.4-5.4 13.6-5.4 19 0"/><path d="M5.3 12.1c3.8-3.8 9.6-3.8 13.4 0"/><path d="M8.2 15.4c2.2-2 5.4-2 7.6 0"/><circle cx="12" cy="19" r="1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4.8"/><path d="M12 8v8M8 12h8"/></symbol>
+    <symbol id="i-memory" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/><rect x="9" y="9" width="6" height="6" rx="1.2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 8v5h-5"/><path d="M4 16v-5h5"/><path d="M6 8a7.2 7.2 0 0 1 12.3-1.1L20 9"/><path d="M18 16a7.2 7.2 0 0 1-12.3 1.1L4 15"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12.2 2.8c.3 4.2-4.9 5.7-4.9 10.8a4.9 4.9 0 0 0 9.8.1c0-2-1-3.3-2.2-4.4.1 2-.7 3-1.9 3.5.8-3.4.1-7-.8-10Z"/></symbol>
+    <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.8 8.2-2.1 5.5-5.5 2.1 2.1-5.5 5.5-2.1Z"/></symbol>
+    <symbol id="i-package" viewBox="0 0 24 24"><rect x="4.2" y="4.2" width="15.6" height="15.6" rx="3.2"/><path d="M8 4.2v15.6M12 10h4M12 14h4"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="16" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.2" width="15" height="10.5" rx="2.8"/><path d="M8.1 10.2V7.5a3.9 3.9 0 0 1 7.8 0v2.7"/><circle cx="12" cy="15.4" r="1.25" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 3.5v5M15 3.5v5"/><path d="M6.3 8.5h11.4v3.2a5.7 5.7 0 0 1-11.4 0V8.5Z"/><path d="M12 17.4v3.6"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.8"/><path d="M12 2v2.3M12 19.7V22M2 12h2.3M19.7 12H22M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3 3 7.8l9 4.8 9-4.8L12 3Z"/><path d="M3 12l9 4.8 9-4.8"/><path d="M3 16.2l9 4.8 9-4.8"/></symbol>
+    <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 2.8c3 4 6.1 7.1 6.1 11.2a6.1 6.1 0 0 1-12.2 0C5.9 9.9 9 6.8 12 2.8Z"/><path d="M9.1 14.2a2.9 2.9 0 0 0 2.9 2.9"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12s3.7-6.8 9.5-6.8S21.5 12 21.5 12s-3.7 6.8-9.5 6.8S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/></symbol>
+    <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5"/><rect x="9.4" y="9.4" width="5.2" height="5.2" rx=".9"/><path d="M9 2.5V6M15 2.5V6M9 18v3.5M15 18v3.5M2.5 9H6M2.5 15H6M18 9h3.5M18 15h3.5"/></symbol>
+    <symbol id="i-cert" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5.8"/><path d="M8.4 13.8 8 21.5l4-2.2 4 2.2-.4-7.7"/><path d="m9 9 2 2 4-4"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 20V5M6 11l6-6 6 6"/></symbol>
+    <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M6 18 18 6M8 6h10v10"/></symbol>
+    <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 4v15M6 13l6 6 6-6"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5a2 2 0 0 0-2-2H6.5a2 2 0 0 0-2 2V12a2 2 0 0 0 2 2H8"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  </svg>
+
+  <header class="site-header" id="siteHeader">
+    <div class="header-inner">
+      <a class="brand" href="#home" aria-label="Whice ROM 首页">
+        <img src="assets/logo_os.png" alt="Whice ROM" height="32">
+        <span class="brand-tag">ROM</span>
+      </a>
+
+      <nav class="primary-nav" aria-label="主导航">
+        <a href="#manifesto">设计手记</a>
+        <a href="#features">31 项改动</a>
+        <a href="#engine">Hook &amp; Kernel</a>
+        <a href="#before-flash">刷前须知</a>
+      
+        <a href="../">博客首页</a>
+      </nav>
+
+      <a class="header-cta" href="#features">
+        看改动清单
+        <svg class="icon" aria-hidden="true"><use href="#i-arrow-down"></use></svg>
+      </a>
+
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="mobileNav">
+        <span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <nav class="mobile-nav" id="mobileNav" aria-label="移动端导航">
+    <a href="#manifesto"><span class="mobile-no">01</span>设计手记<svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></a>
+    <a href="#features"><span class="mobile-no">02</span>31 项改动<svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></a>
+    <a href="#engine"><span class="mobile-no">03</span>Hook &amp; Kernel<svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></a>
+    <a href="#before-flash"><span class="mobile-no">04</span>刷前须知<svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></a>
+    <a href="../"><span class="mobile-no">05</span>博客首页<svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></a>
+    <p class="mobile-note">Whice ROM <span>·</span> 简单 · 稳定 · 省电 · 高效</p>
+  </nav>
+  <div class="mobile-scrim" id="mobileScrim" aria-hidden="true"></div>
+
+  <main id="main">
+    <!-- 首屏 -->
+    <section class="hero" id="home" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow hero-enter" style="--d:40ms">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            <span>Whice ROM</span>
+            <span class="eyebrow-sep" aria-hidden="true">/</span>
+            <span class="eyebrow-muted">HYPEROS 深度定制</span>
+          </p>
+          <h1 class="hero-title hero-enter" id="hero-title" style="--d:110ms">
+            <span class="title-line"><span class="title-word">简单</span> <span class="title-sep">·</span> <span class="title-word">稳定</span></span>
+            <span class="title-line title-line--accent"><span class="title-word">省电</span> <span class="title-sep">·</span> <span class="title-word">高效</span></span>
+          </h1>
+          <p class="hero-sub hero-enter" style="--d:180ms">少一点打扰，多一点掌控。</p>
+          <p class="hero-desc hero-enter" style="--d:240ms">
+            Whice ROM 是一套为 HyperOS 而生的深度定制系统。31 项改动，从精简与去云控，到自建 GKI 内核——不堆功能，只把每一处打磨得恰到好处。
+          </p>
+          <div class="hero-actions hero-enter" style="--d:300ms">
+            <a class="btn btn-dark" href="#features">
+              浏览 31 项改动
+              <svg class="icon" aria-hidden="true"><use href="#i-arrow-down"></use></svg>
+            </a>
+            <a class="btn btn-line" href="#engine">
+              认识 Hook 与 Kernel
+              <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+            </a>
+            <a class="btn btn-line" href="https://yun.139.com/shareweb/#/w/i/2yA8EGhajpCof">
+              下载链接
+              <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+            </a>
+          </div>
+          <ul class="hero-facts hero-enter" style="--d:370ms" aria-label="核心数据">
+            <li><strong>31</strong><span>项系统级改动</span></li>
+            <li><strong>120<span class="fact-unit">Hz</span></strong><span>全局高刷</span></li>
+            <li><strong>1:1</strong><span>ZRAM · LZ4</span></li>
+            <li><strong>6.6.118</strong><span>自建 GKI 内核</span></li>
+          </ul>
+        </div>
+
+        <div class="hero-visual hero-enter" style="--d:220ms">
+          <p class="sr-only">示意图：Whice 控制面板展示精简 APP、关闭 Joyose 云控并保留 FEAS、全局 120Hz 高刷、ZRAM 1:1 搭配 LZ4 压缩；电池保护新增容量、温度、循环显示；另有自建 GKI 6.6.118 与液态玻璃三方主题适配。</p>
+          <div class="deck" id="heroDeck" aria-hidden="true">
+            <span class="deck-w" aria-hidden="true">W</span>
+            <span class="deck-orbit" aria-hidden="true"></span>
+            <span class="deck-halo" aria-hidden="true"></span>
+
+            <article class="panel console-panel">
+              <header class="console-top">
+                <span class="mono">Whice / CONTROL</span>
+                <span class="console-live"><i></i>31 项已就绪</span>
+              </header>
+              <p class="console-overline">CONTROL DECK</p>
+              <p class="console-title">把系统，<br>调成喜欢的样子。</p>
+              <ul class="console-list">
+                <li>
+                  <span class="console-ico"><svg class="icon" aria-hidden="true"><use href="#i-leaf"></use></svg></span>
+                  <span class="console-text"><b>精简 APP</b><small>轻装上阵</small></span>
+                  <span class="console-tag is-on">ON</span>
+                </li>
+                <li>
+                  <span class="console-ico"><svg class="icon" aria-hidden="true"><use href="#i-gauge"></use></svg></span>
+                  <span class="console-text"><b>Joyose 云控</b><small>保留 FEAS · GPU 调优</small></span>
+                  <span class="console-tag is-off">OFF</span>
+                </li>
+                <li>
+                  <span class="console-ico"><svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg></span>
+                  <span class="console-text"><b>全局 120Hz</b><small>90Hz 可选</small></span>
+                  <span class="console-tag is-on">ON</span>
+                </li>
+                <li>
+                  <span class="console-ico"><svg class="icon" aria-hidden="true"><use href="#i-layers"></use></svg></span>
+                  <span class="console-text"><b>ZRAM 1:1</b><small>LZ4 压缩</small></span>
+                  <span class="console-tag is-on">ON</span>
+                </li>
+              </ul>
+              <footer class="console-foot">
+                <span>PURE / FREE / POWER / DETAIL</span>
+                <span class="console-bars"><i></i><i></i><i></i><i></i></span>
+              </footer>
+            </article>
+
+            <div class="speed-badge panel">
+              <span class="speed-top">GLOBAL</span>
+              <strong>120<small>Hz</small></strong>
+              <span class="speed-sub">全局高刷</span>
+            </div>
+
+            <article class="battery-panel panel">
+              <header class="battery-head">
+                <span>电池保护</span>
+                <svg class="icon" aria-hidden="true"><use href="#i-battery"></use></svg>
+              </header>
+              <p class="battery-title">信息，更完整。</p>
+              <div class="battery-metrics">
+                <div><b>容量</b><small>CAPACITY</small></div>
+                <div><b>温度</b><small>TEMP</small></div>
+                <div><b>循环</b><small>CYCLE</small></div>
+              </div>
+              <p class="battery-foot"><i></i>新增显示项</p>
+            </article>
+
+            <div class="glass-chip panel">
+              <span class="glass-orb"></span>
+              <span><small>LIQUID GLASS</small><b>三方主题适配</b></span>
+            </div>
+
+            <div class="kernel-chip panel">
+              <span class="kernel-chip-dot"></span>
+              <span><small>WhiceHOOK KERNEL</small><b>自建 GKI · 6.6.118</b></span>
+            </div>
+          </div>
+          <p class="visual-caption"><span>FIG. 01 / Whice CONTROL DECK</span><span>示意面板 · 非实机截图</span></p>
+        </div>
+      </div>
+      <a class="scroll-cue" href="#manifesto" aria-label="向下探索设计手记">
+        <span>向下探索</span>
+        <i aria-hidden="true"></i>
+      </a>
+    </section>
+
+    <!-- 设计手记 -->
+    <section class="section manifesto" id="manifesto" aria-labelledby="manifesto-title">
+      <div class="container">
+        <div class="manifesto-top">
+          <div class="reveal">
+            <p class="kicker"><span class="kicker-no">01</span><span class="kicker-line"></span>设计手记 <span class="kicker-muted">/ DESIGN NOTE</span></p>
+            <h2 class="section-title" id="manifesto-title">不是更多，<br>是<span class="hl">刚刚好</span>。</h2>
+          </div>
+          <div class="manifesto-copy reveal" style="--d:100ms">
+            <p class="lead">手机不该被功能填满，<br>系统也不该处处与你作对。</p>
+            <p>Whice ROM 只做有意义的改动：把打扰拿走，把性能放开，把细节补齐。31 项调整，最终都落到同一个感受——顺手。</p>
+          </div>
+        </div>
+
+        <div class="principles">
+          <article class="principle principle--less reveal">
+            <header class="principle-head">
+              <span class="principle-num" aria-hidden="true">01</span>
+              <span class="principle-label"><i></i>LESS · 减法</span>
+            </header>
+            <h3>让不该出现的，<br>安静退场。</h3>
+            <p>精简预装应用，移除 analysis、反诈、谷歌区域限制等多项服务，并收紧广告与云端干预。</p>
+            <ul class="pill-row" aria-label="相关改动">
+              <li>精简 APP</li><li>去 analysis</li><li>去云控</li><li>广告聚合</li>
+            </ul>
+          </article>
+
+          <article class="principle principle--more reveal" style="--d:90ms">
+            <header class="principle-head">
+              <span class="principle-num" aria-hidden="true">02</span>
+              <span class="principle-label"><i></i>MORE · 体验</span>
+            </header>
+            <h3>让每一次点亮，<br>都更顺手。</h3>
+            <p>电池保护补上容量、温度、循环信息；高刷、通知图标、默认浏览器与设置界面也都重新打点。</p>
+            <ul class="pill-row" aria-label="相关改动">
+              <li>电池三显</li><li>全局 120Hz</li><li>通知图标</li><li>界面美化</li>
+            </ul>
+          </article>
+
+          <article class="principle principle--core reveal" style="--d:180ms">
+            <header class="principle-head">
+              <span class="principle-num" aria-hidden="true">03</span>
+              <span class="principle-label"><i></i>CORE · 底气</span>
+            </header>
+            <h3>把地基，<br>握在自己手里。</h3>
+            <p>移除 Android 14+ 签名校验与系统 AVB；自建 GKI 内核、ZRAM 1:1 + LZ4、BAA 充电修改，让底层也有自己的答案。</p>
+            <ul class="pill-row" aria-label="相关改动">
+              <li>自建 GKI</li><li>AVB 自签</li><li>ZRAM 1:1</li><li>LZ4</li>
+            </ul>
+          </article>
+        </div>
+
+        <blockquote class="design-quote reveal">
+          <span class="quote-mark" aria-hidden="true">“</span>
+          <p>好的定制，是让你几乎忘记它的存在，却处处觉得顺手。</p>
+          <cite>Whice · DESIGN NOTE</cite>
+        </blockquote>
+      </div>
+    </section>
+
+    <!-- 31 项改动 -->
+    <section class="section features" id="features" aria-labelledby="features-title">
+      <div class="container">
+        <div class="features-head">
+          <div class="reveal">
+            <p class="kicker"><span class="kicker-no">02</span><span class="kicker-line"></span>改动清单 <span class="kicker-muted">/ FEATURE INDEX</span></p>
+            <h2 class="section-title" id="features-title">31 项改动，<br>逐条说清楚。</h2>
+          </div>
+          <p class="features-intro reveal" style="--d:100ms">
+            从第一项到第三十一条，按原始清单顺序完整列在这里。可以按分类筛选，只看你在意的那一部分。
+          </p>
+        </div>
+
+        <div class="filter-bar reveal">
+          <div class="filters" id="featureFilters" role="group" aria-label="按类别筛选改动">
+            <button class="filter-btn is-active" type="button" data-filter="all" aria-pressed="true">全部<span class="count">31</span></button>
+            <button class="filter-btn" type="button" data-filter="purity" aria-pressed="false">纯净<span class="count">7</span></button>
+            <button class="filter-btn" type="button" data-filter="freedom" aria-pressed="false">自由<span class="count">7</span></button>
+            <button class="filter-btn" type="button" data-filter="performance" aria-pressed="false">性能<span class="count">7</span></button>
+            <button class="filter-btn" type="button" data-filter="experience" aria-pressed="false">体验<span class="count">10</span></button>
+          </div>
+          <p class="filter-status" id="filterStatus" aria-live="polite">正在显示 <strong>31</strong> 项 · 全部改动</p>
+        </div>
+
+        <div class="feature-grid" id="featureGrid" data-filter="all">
+          <!-- 01 -->
+          <article class="feature-card feature-card--dark feature-card--hero reveal" data-feature="1" data-category="purity" data-no="01">
+            <div class="feature-top">
+              <span class="feature-id"><span class="feature-ico"><svg class="icon" aria-hidden="true"><use href="#i-leaf"></use></svg></span><span class="feature-no">01</span></span>
+              <span class="feature-cat">纯净</span>
+            </div>
+            <h3>精简 APP</h3>
+            <p>精简预装应用，让桌面和后台都轻一点。</p>
+            <span class="feature-glyph" aria-hidden="true">轻</span>
+          </article>
+
+          <!-- 02 -->
+          <article class="feature-card reveal" style="--d:70ms" data-feature="2" data-category="purity" data-no="02">
+            <div class="feature-top">
+              <span class="feature-id"><span class="feature-ico"><svg class="icon" aria-hidden="true"><use href="#i-wave"></use></svg></span><span class="feature-no">02</span></span>
+              <span class="feature-cat">纯净</span>
+            </div>
+            <h3>去除 analysis 分析服务</h3>
+            <p>让 analysis 分析服务退场，系统更干净。</p>
+          </article>
+
+          <!-- 03 -->
+          <article class="feature-card reveal" style="--d:140ms" data-feature="3" data-category="purity" data-no="03">
+            <div class="feature-top">
+              <span class="feature-id"><span class="feature-ico"><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg></span><span class="feature-no">03</span></span>
+              <span class="feature-cat">纯净</span>
+            </div>
+            <h3>去除反诈服务</h3>
+            <p>移除系统内的反诈服务。</p>
+          </article>
+
+          <!-- 04 -->
+          <article class="feature-card reveal" data-feature="4" data-category="purity" data-no="04">
+            <div class="feature-top">
+              <span class="feature-id"><span class="feature-ico"><svg class="icon" aria-hidden="true"><use href="#i-globe"></use></svg></span><span class="feature-no">04</span></span>
+              <span class="feature-cat">纯净</span>
+            </div>
+            <h3>去除谷歌区域限制服务</h3>
+            <p>移除谷歌区域限制相关服务。</p>
+          </article>
+
+          <!-- 05 -->
+          <article class="feature-card feature-card--version reveal" data-feature="5" data-category="freedom" data-no="05">
+            <div class="feature-top">
+              <span class="feature-id"><span class="feature-ico"><svg class="icon" aria-hidden="true"><use href="#i-cube"></use></svg></span><span class="feature-no">05</span></span>
+              <span class="feature-cat">自由</span>
+            </div>
+            <h3>内置 <span class="version-big">Kernel SU 3.3.2</span><span class="version-build">（32767-7）</span></h3>
+            <p>对应 App 需自备。</p>
+            <div class="note-row"><span class="note note--accent">需自备 App</span></div>
+          </article>
+
+          <!-- 06 -->
+          <article class="feature-card reveal" data-feature="6" data-category="freedom" data-no="06">
+            <div class="feature-top">
+              <span class="feature-id"><span class="feature-ico"><svg class="icon" aria-hidden="true"><use href="#i-key"></use></svg></span><span class="feature-no">06</span></span>
+              <span class="feature-cat">自由</span>
+            </div>
+            <h3>去除 Android 14+ 签名校验</h3>
+            <p>移除 Android 14 及以上版本的签名校验限制。</p>
+          </article>
+
+          <!-- 07 -->
+          <article class="feature-card reveal" data-feature="7" data-category="freedom" data-no="07">
+            <div class="feature-top">
+              <span class="feature-id"><span class="feature-ico"><svg class="icon" aria-hidden="true"><use href="#i-shield-check"></use></svg></span><span class="feature-no">07</span></span>
+              <span class="feature-cat">自由</span>
+            </div>
+            <h3>去除系统内 AVB 校验</h3>
+            <p>移除系统内的 AVB 校验。</p>
+          </article>
+
+          <!-- 08 -->
+          <article class="feature-card feature-card--tinted reveal" data-feature="8" data-category="performance" data-no="08">
+            <div class="feature-top">
+              <span class="feature-id"><span class="feature-ico"><svg class="icon" aria-hidden="true"><use href="#i-gauge"></use></svg></span><span class="feature-no">08</span></span>
+              <span class="feature-cat">性能</span>
+            </div>
+            <h3>Joyose 云控退场，FEAS 保留</h3>
+            <p>去除 Joyose 云控，保留 FEAS，并启用 GPU 调优。</p>
+            <div class="note-row"><span class="note">FEAS 保留</span><span class="note">GPU 调优 ON</span></div>
+          </article>
+
+          <!-- 09 -->
+          <article class="feature-card reveal" data-feature="9" data-category="experience" data-no="09">
+            <div class="feature-top">
+              <span class="feature-id"><span class="feature-ico"><svg class="icon" aria-hidden="true"><use href="#i-temp"></use></svg></span><span class="feature-no">09</span></span>
+              <span class="feature-cat">体验</span>
+            </div>
+            <h3>去除“温度过高，已禁用该功能”</h3>
+            <p>移除这条高温禁用提示。</p>
+            <div class="note-row"><span class="note note--credit">参考：@东边的何某</span></div>
+          </article>
+
+          <!-- 10 -->
+          <article class="feature-card feature-card--tinted reveal" data-feature="10" data-category="experience" data-no="10">
+            <div class="feature-top">
+              <span class="feature-id"><span class="feature-ico"><svg class="icon" aria-hidden="true"><use href="#i-battery"></use></svg></span><span class="feature-no">10</span></span>
+              <span class="feature-cat">体验</span>
+            </div>
+            <h3>电池保护新增容量、温度、循环显示</h3>
+            <p>电池保护页新增三项信息显示。</p>
+            <div class="battery-strip" aria-hidden="true"><span>容量</span><span>温度</span><span>循环</span></div>
+            <div class="note-row"><span class="note note--credit">参考：@东边的何某</span></div>
+          </article>
+
+          <!-- 11 -->
+          <article class="feature-card reveal" data-feature="11" data-category="freedom" data-no="11">
+            <div class="feature-top">
+              <span class="feature-id"><span class="feature-ico"><svg class="icon" aria-hidden="true"><use href="#i-palette"></use></svg></span><span class="feature-no">11</span></span>
+              <span class="feature-cat">自由</span>
+            </div>
+            <h3>主题破解</h3>
+            <p>开放主题使用限制，随心更换喜欢的设计。</p>
+          </article>
+
+          <!-- 12 -->
+          <article class="feature-card reveal" data-feature="12" data-category="freedom" data-no="12">
+            <div class="feature-top">
+              <span class="feature-id"><span class="feature-ico"><svg class="icon" aria-hidden="true"><use href="#i-spark"></use></svg></span><span class="feature-no">12</span></span>
+              <span class="feature-cat">自由</span>
+            </div>
+            <h3>解锁锁屏 AI 编辑</h3>
+            <p>锁屏状态下的 AI 编辑能力解锁。</p>
+          </article>
+
+          <!-- 13 -->
+          <article class="feature-card reveal" data-feature="13" data-category="purity" data-no="13">
+            <div class="feature-top">
+              <span class="feature-id"><span class="feature-ico"><svg class="icon" aria-hidden="true"><use href="#i-cloud-off"></use></svg></span><span class="feature-no">13</span></span>
+              <span class="feature-cat">纯净</span>
+            </div>
+            <h3>去除电池云控</h3>
+            <p>电池云控退场，减少云端对电池策略的干预。</p>
+          </article>
+
+          <!-- 14 -->
+          <article class="feature-card reveal" data-feature="14" data-category="experience" data-no="14">
+            <div class="feature-top">
+              <span class="feature-id"><span class="feature-ico"><svg class="icon" aria-hidden="true"><use href="#i-bell"></use></svg></span><span class="feature-no">14</span></span>
+              <span class="feature-cat">体验</span>
+            </div>
+            <h3>通知图标个数</h3>
+            <p>通知图标个数可配置，状态栏的信息密度由你决定。</p>
+          </article>
+
+          <!-- 15 -->
+          <article class="feature-card reveal" data-feature="15" data-category="purity" data-no="15">
+            <div class="feature-top">
+              <span class="feature-id"><span class="feature-ico"><svg class="icon" aria-hidden="true"><use href="#i-filter"></use></svg></span><span class="feature-no">15</span></span>
+              <span class="feature-cat">纯净</span>
+            </div>
+            <h3>广告聚合</h3>
+            <p>分散的广告开关聚合到一处，管理更集中。</p>
+          </article>
+
+          <!-- 16 -->
+          <article class="feature-card feature-card--fun reveal" data-feature="16" data-category="experience" data-no="16">
+            <div class="feature-top">
+              <span class="feature-id"><span class="feature-ico"><svg class="icon" aria-hidden="true"><use href="#i-wifi"></use></svg></span><span class="feature-no">16</span></span>
+              <span class="feature-cat">体验</span>
+            </div>
+            <h3>去除设备名 / 热点名校验</h3>
+            <p>设备名与热点名校验移除。</p>
+            <div class="note-row"><span class="note note--fun">蓝牙忘改了 QAQ</span></div>
+          </article>
+
+          <!-- 17 -->
+          <article class="feature-card reveal" data-feature="17" data-category="experience" data-no="17">
+            <div class="feature-top">
+              <span class="feature-id"><span class="feature-ico"><svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg></span><span class="feature-no">17</span></span>
+              <span class="feature-cat">体验</span>
+            </div>
+            <h3>添加附加功能</h3>
+            <p>新增「附加功能」模块。</p>
+          </article>
+
+          <!-- 18 -->
+          <article class="feature-card reveal" data-feature="18" data-category="performance" data-no="18">
+            <div class="feature-top">
+              <span class="feature-id"><span class="feature-ico"><svg class="icon" aria-hidden="true"><use href="#i-memory"></use></svg></span><span class="feature-no">18</span></span>
+              <span class="feature-cat">性能</span>
+            </div>
+            <h3>ZRAM 1:1</h3>
+            <p>ZRAM 容量比例调整为 1:1。</p>
+          </article>
+
+          <!-- 19 -->
+          <article class="feature-card feature-card--display reveal" data-feature="19" data-category="experience" data-no="19">
+            <div class="feature-top">
+              <span class="feature-id"><span class="feature-ico"><svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg></span><span class="feature-no">19</span></span>
+              <span class="feature-cat">体验</span>
+            </div>
+            <h3>90Hz 选项 + 全局 120Hz</h3>
+            <p>新增 90Hz 刷新率选项，并支持全局 120Hz 高刷。</p>
+            <div class="refresh-visual" aria-hidden="true">
+              <div class="refresh-item"><strong>90</strong><span>Hz 选项</span></div>
+              <i></i>
+              <div class="refresh-item refresh-item--hot"><strong>120</strong><span>Hz 全局</span></div>
+            </div>
+          </article>
+
+          <!-- 20 -->
+          <article class="feature-card reveal" data-feature="20" data-category="performance" data-no="20">
+            <div class="feature-top">
+              <span class="feature-id"><span class="feature-ico"><svg class="icon" aria-hidden="true"><use href="#i-flame"></use></svg></span><span class="feature-no">20</span></span>
+              <span class="feature-cat">性能</span>
+            </div>
+            <h3>添加狂暴引擎 UI</h3>
+            <p>加入狂暴引擎 UI，让性能模式更直观。</p>
+          </article>
+
+          <!-- 21 -->
+          <article class="feature-card reveal" data-feature="21" data-category="experience" data-no="21">
+            <div class="feature-top">
+              <span class="feature-id"><span class="feature-ico"><svg class="icon" aria-hidden="true"><use href="#i-compass"></use></svg></span><span class="feature-no">21</span></span>
+              <span class="feature-cat">体验</span>
+            </div>
+            <h3>默认浏览器设为 Via</h3>
+            <p>系统默认浏览器切换为 Via。</p>
+          </article>
+
+          <!-- 22 -->
+          <article class="feature-card reveal" data-feature="22" data-category="purity" data-no="22">
+            <div class="feature-top">
+              <span class="feature-id"><span class="feature-ico"><svg class="icon" aria-hidden="true"><use href="#i-package"></use></svg></span><span class="feature-no">22</span></span>
+              <span class="feature-cat">纯净</span>
+            </div>
+            <h3>安装包管理器默认关闭广告</h3>
+            <p>安装包管理器的广告默认处于关闭状态。</p>
+            <div class="note-row"><span class="note">ADS · OFF</span></div>
+          </article>
+
+          <!-- 23 -->
+          <article class="feature-card reveal" data-feature="23" data-category="experience" data-no="23">
+            <div class="feature-top">
+              <span class="feature-id"><span class="feature-ico"><svg class="icon" aria-hidden="true"><use href="#i-sliders"></use></svg></span><span class="feature-no">23</span></span>
+              <span class="feature-cat">体验</span>
+            </div>
+            <h3>美化设置界面</h3>
+            <p>设置界面视觉重新打磨。</p>
+            <div class="note-row"><span class="note note--credit">参考：@rkpsz · @kagxb1v1 · @Mr_Bocchi</span></div>
+          </article>
+
+          <!-- 24 -->
+          <article class="feature-card reveal" data-feature="24" data-category="freedom" data-no="24">
+            <div class="feature-top">
+              <span class="feature-id"><span class="feature-ico"><svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg></span><span class="feature-no">24</span></span>
+              <span class="feature-cat">自由</span>
+            </div>
+            <h3>主题防恢复</h3>
+            <p>主题不再轻易被系统恢复原状。</p>
+          </article>
+
+          <!-- 25 -->
+          <article class="feature-card reveal" data-feature="25" data-category="performance" data-no="25">
+            <div class="feature-top">
+              <span class="feature-id"><span class="feature-ico"><svg class="icon" aria-hidden="true"><use href="#i-plug"></use></svg></span><span class="feature-no">25</span></span>
+              <span class="feature-cat">性能</span>
+            </div>
+            <h3>BAA 充电修改</h3>
+            <p>BAA 充电逻辑修改，本次未修改 Dtbo。</p>
+            <div class="note-row"><span class="note">未修改 Dtbo</span></div>
+          </article>
+
+          <!-- 26 -->
+          <article class="feature-card reveal" data-feature="26" data-category="performance" data-no="26">
+            <div class="feature-top">
+              <span class="feature-id"><span class="feature-ico"><svg class="icon" aria-hidden="true"><use href="#i-sun"></use></svg></span><span class="feature-no">26</span></span>
+              <span class="feature-cat">性能</span>
+            </div>
+            <h3>降低亮度的温度调整为 58℃</h3>
+            <p>触发降低亮度的温度条件调整为 58℃。</p>
+          </article>
+
+          <!-- 27 -->
+          <article class="feature-card reveal" data-feature="27" data-category="performance" data-no="27">
+            <div class="feature-top">
+              <span class="feature-id"><span class="feature-ico"><svg class="icon" aria-hidden="true"><use href="#i-layers"></use></svg></span><span class="feature-no">27</span></span>
+              <span class="feature-cat">性能</span>
+            </div>
+            <h3>ZRAM 压缩改为 LZ4</h3>
+            <p>ZRAM 压缩算法切换为 LZ4。</p>
+          </article>
+
+          <!-- 28 -->
+          <article class="feature-card feature-card--dark feature-card--glass reveal" data-feature="28" data-category="experience" data-no="28">
+            <div class="glass-blobs" aria-hidden="true"><i></i><i></i><i></i></div>
+            <div class="feature-top">
+              <span class="feature-id"><span class="feature-ico"><svg class="icon" aria-hidden="true"><use href="#i-drop"></use></svg></span><span class="feature-no">28</span></span>
+              <span class="feature-cat">体验</span>
+            </div>
+            <h3>MIUI SystemUI 液态玻璃适配三方主题</h3>
+            <p>液态玻璃适配第三方主题；亮度与音量调节显示百分比。</p>
+            <div class="note-row"><span class="note note--credit">参考：@Mari0us</span></div>
+            <div class="glass-visual" aria-hidden="true">
+              <div class="glass-pill"><span>亮度</span><b>68<small>%</small></b></div>
+              <div class="glass-pill glass-pill--alt"><span>音量</span><b>42<small>%</small></b></div>
+            </div>
+          </article>
+
+          <!-- 29 -->
+          <article class="feature-card reveal" data-feature="29" data-category="experience" data-no="29">
+            <div class="feature-top">
+              <span class="feature-id"><span class="feature-ico"><svg class="icon" aria-hidden="true"><use href="#i-eye"></use></svg></span><span class="feature-no">29</span></span>
+              <span class="feature-cat">体验</span>
+            </div>
+            <h3>增加“不用息屏”选项</h3>
+            <p>新增「不用息屏」选项。</p>
+          </article>
+
+          <!-- 30 -->
+          <article class="feature-card feature-card--dark feature-card--kernel reveal" data-feature="30" data-category="performance" data-no="30">
+            <div class="feature-top">
+              <span class="feature-id"><span class="feature-ico"><svg class="icon" aria-hidden="true"><use href="#i-cpu"></use></svg></span><span class="feature-no">30</span></span>
+              <span class="feature-cat">性能</span>
+            </div>
+            <h3>新增自建 GKI 内核</h3>
+            <p>搭载 WhiceHook Kernel 自建 GKI 内核，把掌控延伸到系统最底层。</p>
+            <div class="note-row"><span class="note note--acid">6.6.118 · android15 · GKI</span></div>
+            <div class="kernel-visual" aria-hidden="true">
+              <span class="mono">$ uname -r</span>
+              <strong>6.6.<em>118</em></strong>
+              <div class="kernel-lines"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            </div>
+          </article>
+
+          <!-- 31 -->
+          <article class="feature-card feature-card--avb reveal" data-feature="31" data-category="freedom" data-no="31">
+            <div class="feature-top">
+              <span class="feature-id"><span class="feature-ico"><svg class="icon" aria-hidden="true"><use href="#i-cert"></use></svg></span><span class="feature-no">31</span></span>
+              <span class="feature-cat">自由</span>
+            </div>
+            <h3>AVB 改为自签模式</h3>
+            <p>AVB 校验切换为自签模式，flags=0。</p>
+            <div class="avb-stamp" aria-hidden="true">
+              <small>SELF-SIGNED AVB</small>
+              <b>flags <span>=</span> 0</b>
+            </div>
+          </article>
+        </div>
+
+        <p class="features-footnote reveal">
+          <span>注：清单按原始发布说明整理，仅作表达润色；版本号、参数与参考来源均保留原意。</span>
+          <a href="#engine">继续了解背后的 Hook 与 Kernel <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+        </p>
+      </div>
+    </section>
+
+    <!-- Hook 与 Kernel -->
+    <section class="section engine" id="engine" aria-labelledby="engine-title">
+      <div class="container">
+        <div class="engine-head">
+          <div class="reveal">
+            <p class="kicker kicker--light"><span class="kicker-no">03</span><span class="kicker-line"></span>底层工程 <span class="kicker-muted">/ ENGINE ROOM</span></p>
+            <h2 class="section-title engine-title" id="engine-title">看得见的顺手，<br>来自看不见的<span class="hl-acid">底盘</span>。</h2>
+          </div>
+          <p class="engine-intro reveal" style="--d:100ms">
+            一套深入系统进程的 Hook 工具箱，一颗与原厂对齐的自建 GKI 内核。它们不与体验抢戏，却决定了系统能走多远。
+          </p>
+        </div>
+
+        <div class="engine-grid">
+          <!-- WhiceHook -->
+          <article class="engine-card hook-card reveal">
+            <header class="engine-meta">
+              <span>01 / WhiceHOOK</span>
+              <span class="engine-badge engine-badge--hook">系统增强工具箱</span>
+            </header>
+            <h3>不依赖 LSPosed / Xposed 的<br>系统增强工具箱。</h3>
+            <p>面向 HyperOS / Android：由配置 App、KernelSU 模块与自研 <code>libgxbhook</code> 注入框架组成，把系统级能力收进一个入口。</p>
+
+            <div class="hook-diagram" role="img" aria-label="WhiceHook 由配置 App、KernelSU 模块和自研 libgxbhook 注入框架组成，后者通过 ROM 通道面向宿主进程提供 Hook 能力。">
+              <div class="hook-layer">
+                <span class="layer-no">01</span>
+                <span class="layer-copy"><b>配置 App</b><small>功能开关 · 参数调节 · Hook 日志</small></span>
+                <em>CONTROL</em>
+              </div>
+              <span class="hook-link" aria-hidden="true"></span>
+              <div class="hook-layer">
+                <span class="layer-no">02</span>
+                <span class="layer-copy"><b>KernelSU 模块</b><small>注入库 · 开机脚本 · 系统 App</small></span>
+                <em>MODULE</em>
+              </div>
+              <span class="hook-link" aria-hidden="true"></span>
+              <div class="hook-layer hook-layer--core">
+                <span class="layer-no">03</span>
+                <span class="layer-copy"><b>libgxbhook 注入框架</b><small>内嵌 LSPlant / libc++ · 面向宿主进程</small></span>
+                <em>CORE</em>
+              </div>
+            </div>
+
+            <dl class="engine-specs">
+              <div><dt>注入方式</dt><dd>libgxbhook · 自研框架</dd></div>
+              <div><dt>覆盖能力</dt><dd>状态栏 · 系统框架 · 应用增强</dd></div>
+              <div><dt>诊断体验</dt><dd>按应用分离 Hook 日志</dd></div>
+              <div><dt>运行依赖</dt><dd>不依赖 LSPosed / Xposed</dd></div>
+            </dl>
+
+            <footer class="engine-foot">
+              <span>更少侵入 · 更强的可控性</span>
+              <a class="engine-link" href="https://gitee.com/GXB-GeXiaoBai/WhiceHook-Kernel" target="_blank" rel="noopener noreferrer">
+                在 Gitee 查看项目说明
+                <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg>
+              </a>
+            </footer>
+          </article>
+
+          <!-- WhiceHook Kernel -->
+          <article class="engine-card kernel-card reveal" style="--d:120ms">
+            <header class="engine-meta">
+              <span>02 / WhiceHOOK KERNEL</span>
+              <span class="engine-badge engine-badge--kernel"><i></i>SELF-BUILT GKI</span>
+            </header>
+            <h3>和官方对齐，<br>只补官方没给的能力。</h3>
+            <p>面向 Xiaomi 15 Ultra（<code>xuanyuan</code> / SM8750）的自编译 GKI 内核：AOSP <code>android15-6.6.118_r00</code> 与 Xiaomi <code>6.6.30</code> 合并源码，保持 KMI / vermagic 兼容。</p>
+
+            <div class="kernel-terminal">
+              <div class="terminal-top">
+                <span class="terminal-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="mono">uname -r</span>
+                <button class="copy-btn" id="copyKernel" type="button" data-copy="6.6.118-android15-gxb-118xm-8-gf72a02f47f4b-abogki551678766-4k" aria-label="复制内核版本串">
+                  <svg class="icon copy-icon" aria-hidden="true"><use href="#i-copy"></use></svg>
+                  <svg class="icon check-icon" aria-hidden="true"><use href="#i-check"></use></svg>
+                  <span id="copyKernelText">复制</span>
+                </button>
+              </div>
+              <pre><code><span class="terminal-prompt">$</span> uname -r
+<span class="terminal-version">6.6.118-android15-gxb-118xm-8-gf72a02f47f4b-abogki551678766-4k</span></code></pre>
+              <dl class="terminal-grid">
+                <div><dt>CPU governor</dt><dd>walt</dd></div>
+                <div><dt>vendor 模块</dt><dd>605</dd></div>
+                <div><dt>工具链</dt><dd>clang 18 · r510928</dd></div>
+                <div><dt>LTO 配置</dt><dd>NONE</dd></div>
+              </dl>
+            </div>
+
+            <ul class="kernel-tags" aria-label="内核能力">
+              <li>F2FS VIP</li>
+              <li>SCSI fastdiscard</li>
+              <li>XIAOMI_ENHANCED_IOSTAT</li>
+              <li>gxb 调频通道</li>
+              <li>schedutil 调优</li>
+              <li>thermal trip 可写</li>
+            </ul>
+            <p class="kernel-note">当前实机运行由 vendor 选择的 <code>walt</code>；schedutil 调优代码保留，切到 schedutil 时部分厂商性能 HAL 优化可能失效。内核只调整 trip 阈值与频率，不禁用 thermal zone。</p>
+
+            <footer class="engine-foot">
+              <span>当前适配：Xiaomi 15 Ultra · xuanyuan</span>
+              <a class="engine-link" href="https://gitee.com/GXB-GeXiaoBai/WhiceHook-Kernel" target="_blank" rel="noopener noreferrer">
+                查看 Kernel 项目
+                <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg>
+              </a>
+            </footer>
+          </article>
+        </div>
+
+        <aside class="engine-disclosure reveal" aria-label="获取与授权说明">
+          <span class="disclosure-icon" aria-hidden="true"><svg class="icon"><use href="#i-lock"></use></svg></span>
+          <div>
+            <strong>源码与构建产物不对外公开</strong>
+            <p>WhiceHook 与 WhiceHook Kernel 的源码、补丁、配置文件、内核镜像及安装包均不对外开放。本页面仅作功能与技术介绍，请从作者授权的渠道获取；转载、二次分发、反编译或打包发布均需作者授权。</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 刷前须知 -->
+    <section class="section preflight" id="before-flash" aria-labelledby="preflight-title">
+      <div class="container">
+        <div class="preflight-grid">
+          <div class="preflight-copy reveal">
+            <p class="kicker"><span class="kicker-no">04</span><span class="kicker-line"></span>刷前须知 <span class="kicker-muted">/ BEFORE YOU FLASH</span></p>
+            <h2 class="section-title" id="preflight-title">开始之前，<br>先读完这三件事。</h2>
+            <p class="preflight-lead">没有一冲动就刷机的爽快，只有准备好之后的从容。</p>
+          </div>
+
+          <div class="preflight-content">
+            <ol class="preflight-list">
+              <li class="preflight-item reveal">
+                <span class="preflight-no" aria-hidden="true">01</span>
+                <div>
+                  <h3>先备好对应的 App</h3>
+                  <p>系统内置 <strong>Kernel SU 3.3.2（32767-7）</strong>，对应的 App <strong>需自备</strong>。</p>
+                </div>
+              </li>
+              <li class="preflight-item reveal" style="--d:90ms">
+                <span class="preflight-no" aria-hidden="true">02</span>
+                <div>
+                  <h3>只从作者授权渠道获取</h3>
+                  <p>Hook 与 Kernel 的源码及构建产物不公开；ROM、内核镜像与相关安装包请从作者授权渠道获取，并核对文件与版本。</p>
+                </div>
+              </li>
+              <li class="preflight-item reveal" style="--d:180ms">
+                <span class="preflight-no" aria-hidden="true">03</span>
+                <div>
+                  <h3>备份，再确认适配</h3>
+                  <p>刷机、Root 与修改系统行为均有风险，可能导致无法开机、数据丢失或失去保修。请先完整备份并保留原厂 <code>boot.img</code> 以便回滚。当前 WhiceHook Kernel 面向 <strong>Xiaomi 15 Ultra（xuanyuan）</strong>，刷入前请确认设备型号与系统版本匹配。</p>
+                </div>
+              </li>
+            </ol>
+            <p class="preflight-disclaimer reveal">本项目仅供个人学习与技术研究使用。使用本项目造成的任何后果由使用者自行承担，与作者无关。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 结束语 -->
+    <section class="finale" aria-labelledby="finale-title">
+      <div class="container finale-inner">
+        <div class="reveal">
+          <p class="finale-kicker">SIMPLE / STABLE / POWER-SAVING / EFFICIENT</p>
+          <h2 id="finale-title"><span class="finale-line"><span>简单</span> <span class="slogan-sep">·</span> <span>稳定</span></span> <span class="finale-line"><span>省电</span> <span class="slogan-sep">·</span> <span>高效</span></span></h2>
+          <p class="finale-sub">把多余的留给过去，把掌控感还给自己。</p>
+        </div>
+        <a class="finale-btn reveal" style="--d:120ms" href="#home">
+          回到顶部
+          <svg class="icon" aria-hidden="true"><use href="#i-arrow-up"></use></svg>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-main">
+        <div class="footer-brand">
+          <a class="brand brand--footer" href="#home" aria-label="Whice ROM 首页">
+            <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+              <rect width="40" height="40" rx="12" fill="#ee542c"/>
+              <path d="M8 13 14 27 20 17 26 27 32 13" fill="none" stroke="#171512" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="32" cy="10" r="2.7" fill="#171512"/>
+            </svg>
+            <span class="brand-word">Whice</span>
+            <span class="brand-tag">ROM</span>
+          </a>
+          <p class="footer-tagline">简单 · 稳定 · 省电 · 高效。<br>一套为 HyperOS 而来的深度定制系统。</p>
+        </div>
+        <nav class="footer-links" aria-label="页脚导航">
+          <a href="#manifesto">设计手记</a>
+          <a href="#features">31 项改动</a>
+          <a href="#engine">Hook &amp; Kernel</a>
+          <a href="#before-flash">刷前须知</a>
+        
+          <a href="../">博客首页</a>
+        </nav>
+        <div class="footer-credit">
+          <p>WhiceHook · WhiceHook Kernel</p>
+          <p>作者：鸽小白</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© <span id="year">2026</span> Whice ROM · 本页仅作功能与技术介绍</p>
+        <p>刷机有风险，请先备份并确认适配。</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
